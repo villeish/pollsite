@@ -5,7 +5,9 @@
     </head>
     <body>
         <h1>{{ question.question_text }}</h1>
-
+        {% if question.is_private and user == question.owner %}
+            <p>Private poll access code: <strong>{{ question.access_code }}</strong></p>
+        {% endif %}
         <ul>
         {% for choice in question.choice_set.all %}
             <li>{{ choice.choice_text }} -- {{ choice.votes }} vote{{ choice.votes|pluralize }}</li>

@@ -10,10 +10,14 @@ from django.contrib.auth.signals import user_login_failed
 from django.contrib.auth.models import User
 from .models import Choice, Question
 import logging
+import secrets
+import string
 
 
 def index(request):
-    latest_question_list = Question.objects.order_by('-pub_date')[:5]
+    latest_question_list = Question.objects.filter(
+        is_private=False
+    ).order_by('-pub_date')[:5]
     context = {'latest_question_list': latest_question_list}
     return render(request, 'polls/index.html', context)
 
@@ -44,6 +48,14 @@ def vote(request, question_id):
 def create_poll(request):
     if request.method == 'POST':
         question_text=request.POST['question_text']
+        is_private = request.POST.get('is_private') == 'on'
+        access_code = None
+
+        if is_private:
+            access_code = ''.join(
+                secrets.choice(string.ascii_letters + string.digits)
+                for _ in range(8)
+            )
 
         if not question_text.strip():
             raise ValueError("Question text can't be empty.")
@@ -51,7 +63,9 @@ def create_poll(request):
         question = Question.objects.create(
             question_text=question_text,
             pub_date=timezone.now(),
-            owner=request.user
+            owner=request.user,
+            is_private=is_private,
+            access_code=access_code
         )
 
         choices = request.POST.getlist('choices')
@@ -110,9 +124,17 @@ def delete_poll(request, question_id):
 def search(request):
     query = request.GET.get('q', '')
 
-    #sql= "SELECT * FROM polls_question WHERE question_text LIKE %s"
-    #questions = Question.objects.raw(sql, [f'%{query}%']) 
-    sql = f"SELECT * FROM polls_question WHERE question_text LIKE '%{query}%'"
+    # sql= """
+    #     SELECT * FROM polls_question 
+    #     WHERE (is_private = 0 AND question_text LIKE %s)
+    #     OR (is_private = 1 AND access_code = %s)
+    # """
+    # questions = Question.objects.raw(sql, [f'%{query}%', query]) 
+    sql = f"""
+        SELECT * FROM polls_question 
+        WHERE is_private = 0 AND question_text LIKE '%{query}%'
+        OR is_private = 1 AND access_code = '{query}'
+    """
     questions = Question.objects.raw(sql)    
     return render(request, 'polls/search.html', {
         'questions': questions,

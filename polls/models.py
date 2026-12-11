@@ -11,6 +11,8 @@ class Question(models.Model):
     )
     question_text = models.CharField(max_length=200)
     pub_date = models.DateTimeField('date published')
+    is_private = models.BooleanField(default=False)
+    access_code = models.CharField(max_length=20, blank=True, null=True)
     def __str__(self):
         return self.question_text
     def was_published_recently(self):

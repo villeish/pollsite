@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Edit Poll</title>
+    </head>
+    <body>
+        <h1>Edit Poll</h1>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label>Question:</label>
+            <input type="text" name="question_text" value="{{ question.question_text }}" required>
+
+            <h3>Answer choices:</h3>
+            <br><br>
+
+            {% for choice in question.choice_set.all %}
+                <input type="text" name="choice_{{ choice.id }}" value="{{ choice.choice_text }}" required>
+                <br><br>
+            {% endfor %}
+
+            <button type="submit">Save Changes</button>
+        </form>
+        <br>
+        <p>
+            <a href="{% url 'polls:detail' question.id %}">View Poll</a>
+            <a href="{% url 'polls:index' %}">Main Page</a>
+        </p>
+    </body>
+</html>

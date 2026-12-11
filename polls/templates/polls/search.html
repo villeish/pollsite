@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Search Polls</title>
+    </head>
+    <body>
+        <h1>Search Results</h1>
+
+        <p>Search term: {{ query }}</p>
+
+        {% if questions %}
+            <ul>
+                {% for question in questions %}
+                    <li>
+                        <a href="{% url 'polls:detail' question.id %}">
+                            {{ question.question_text }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No polls found.</p>
+        {% endif %}
+
+        <p>
+            <a href="{% url 'polls:index' %}">Back to Main Page</a>
+        </p>
+    </body>
+</html>

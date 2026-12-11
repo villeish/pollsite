@@ -162,7 +162,7 @@ def register(request):
 
     return render(request, 'registration/register.html')
 
-logger = logging.getLogger('polls.security')
+#logger = logging.getLogger('polls.security')
 
 #def log_failed_login(sender, credentials, request, **kwargs):
     #logger.warning(
